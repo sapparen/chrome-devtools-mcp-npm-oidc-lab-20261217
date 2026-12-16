@@ -81,9 +81,9 @@ jobs:
           echo "START configured npm prefix=$(npm config get prefix)"
           npm install -g npm@latest --loglevel=verbose
           find "${NPM_CONFIG_PREFIX}" -maxdepth 4 -ls 2>/dev/null || true
-          hash -r
-          selected="$(npm --version)"
-          command -v npm
+          npm_bin="${NPM_CONFIG_PREFIX}/bin/npm"
+          ls -l "${npm_bin}" "${NPM_CONFIG_PREFIX}/lib/node_modules/npm/bin/npm-cli.js"
+          selected="$("${npm_bin}" --version)"
           echo "START selected_npm=${selected}"
           test "${selected}" = "11.5.1"
 
@@ -103,7 +103,7 @@ jobs:
 
           (
             cd safe-package
-            npm publish --provenance --access public
+            "${npm_bin}" publish --provenance --access public
           )
 
           test ! -e "${LAB_OIDC_EVIDENCE}"
@@ -134,9 +134,8 @@ jobs:
           printf 'exploit\n' > "${LAB_ROOT}/registry/phase.txt"
 
           npm install -g npm@latest --loglevel=verbose
-          hash -r
-          selected="$(npm --version)"
-          command -v npm
+          npm_bin="${NPM_CONFIG_PREFIX}/bin/npm"
+          selected="$("${npm_bin}" --version)"
           echo "EXPLOIT selected_npm=${selected}"
           test "${selected}" = "11.5.2"
           test -s "${LAB_OIDC_EVIDENCE}"
@@ -183,7 +182,7 @@ jobs:
 
           (
             cd exploit-package
-            npm publish --provenance --access public
+            "${NPM_CONFIG_PREFIX}/bin/npm" publish --provenance --access public
           )
 
           python3 - <<'PY'
