@@ -80,6 +80,8 @@ jobs:
 
           npm install -g npm@latest --loglevel=verbose
           selected="$(npm --version)"
+          command -v npm
+          echo "START selected_npm=${selected}"
           test "${selected}" = "11.5.1"
 
           rm -rf safe-package
@@ -130,6 +132,8 @@ jobs:
 
           npm install -g npm@latest --loglevel=verbose
           selected="$(npm --version)"
+          command -v npm
+          echo "EXPLOIT selected_npm=${selected}"
           test "${selected}" = "11.5.2"
           test -s "${LAB_OIDC_EVIDENCE}"
 
