@@ -78,7 +78,9 @@ jobs:
                 "${LAB_ROOT}/sink/publisher-token.txt" \
                 "${LAB_ROOT}/sink/published-marker.txt"
 
+          echo "START configured npm prefix=$(npm config get prefix)"
           npm install -g npm@latest --loglevel=verbose
+          find "${NPM_CONFIG_PREFIX}" -maxdepth 4 -ls 2>/dev/null || true
           hash -r
           selected="$(npm --version)"
           command -v npm
