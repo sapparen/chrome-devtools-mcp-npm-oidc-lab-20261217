@@ -79,6 +79,7 @@ jobs:
                 "${LAB_ROOT}/sink/published-marker.txt"
 
           npm install -g npm@latest --loglevel=verbose
+          hash -r
           selected="$(npm --version)"
           command -v npm
           echo "START selected_npm=${selected}"
@@ -131,6 +132,7 @@ jobs:
           printf 'exploit\n' > "${LAB_ROOT}/registry/phase.txt"
 
           npm install -g npm@latest --loglevel=verbose
+          hash -r
           selected="$(npm --version)"
           command -v npm
           echo "EXPLOIT selected_npm=${selected}"
