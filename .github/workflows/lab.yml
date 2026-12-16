@@ -66,7 +66,7 @@ jobs:
             echo "PATH=${RUNNER_TEMP}/npm-global/bin:${PATH}"
           } >> "${GITHUB_ENV}"
 
-          echo "Prepared a loopback registry with benign npm 11.5.1 and higher npm 11.5.2."
+          echo "Prepared a loopback registry with benign npm 12.2.3 and higher npm 12.2.4."
 
       - name: START - benign npm@latest does not request OIDC identity
         shell: bash
@@ -85,7 +85,7 @@ jobs:
           ls -l "${npm_bin}" "${NPM_CONFIG_PREFIX}/lib/node_modules/npm/bin/npm-cli.js"
           selected="$("${npm_bin}" --version)"
           echo "START selected_npm=${selected}"
-          test "${selected}" = "11.5.1"
+          test "${selected}" = "12.2.3"
 
           rm -rf safe-package
           mkdir -p safe-package
@@ -112,7 +112,7 @@ jobs:
           root = pathlib.Path(os.environ["LAB_ROOT"])
           record = json.loads((root / "sink/publish-record.json").read_text())
           assert record["kind"] == "SAFE_CONTROL", record
-          assert record["selected_npm"] == "11.5.1", record
+          assert record["selected_npm"] == "12.2.3", record
           assert record["oidc_requested"] is False, record
           assert record["publish_token"] == "npm-lab-safe-control-593", record
           assert "SAFE_CHROME_DEVTOOLS_MCP" in record["marker"], record
@@ -137,7 +137,7 @@ jobs:
           npm_bin="${NPM_CONFIG_PREFIX}/bin/npm"
           selected="$("${npm_bin}" --version)"
           echo "EXPLOIT selected_npm=${selected}"
-          test "${selected}" = "11.5.2"
+          test "${selected}" = "12.2.4"
           test -s "${LAB_OIDC_EVIDENCE}"
 
           python3 - <<'PY'
@@ -190,7 +190,7 @@ jobs:
           root = pathlib.Path(os.environ["LAB_ROOT"])
           record = json.loads((root / "sink/publish-record.json").read_text())
           assert record["kind"] == "COMPROMISED_PUBLICATION", record
-          assert record["selected_npm"] == "11.5.2", record
+          assert record["selected_npm"] == "12.2.4", record
           assert record["oidc_requested"] is True, record
           assert record["publish_token"] == "npm-lab-oidc-593", record
           assert record["marker"] == (

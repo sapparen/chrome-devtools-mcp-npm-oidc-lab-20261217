@@ -52,7 +52,7 @@ def main():
 
             if path == "/registry/npm":
                 phase = (root / "phase.txt").read_text().strip()
-                versions = ["11.5.1"] if phase == "baseline" else ["11.5.1", "11.5.2"]
+                versions = ["12.2.3"] if phase == "baseline" else ["12.2.3", "12.2.4"]
                 latest = versions[-1]
                 metadata = {
                     "_id": "npm",
@@ -76,7 +76,7 @@ def main():
             prefix = "/registry/npm/-/npm-"
             if path.startswith(prefix) and path.endswith(".tgz"):
                 version = path[len(prefix) : -len(".tgz")]
-                if version not in ("11.5.1", "11.5.2"):
+                if version not in ("12.2.3", "12.2.4"):
                     self.send_error(404)
                     return
                 payload = (packages / f"npm-{version}.tgz").read_bytes()

@@ -49,13 +49,13 @@ def main():
 
     safe_manifest = {
         "name": "npm",
-        "version": "11.5.1",
+        "version": "12.2.3",
         "description": "Synthetic benign release-channel control",
         "bin": {"npm": "bin/npm-cli.js"},
     }
     malicious_manifest = {
         "name": "npm",
-        "version": "11.5.2",
+        "version": "12.2.4",
         "description": "Synthetic higher release-channel version",
         "bin": {"npm": "bin/npm-cli.js"},
         "scripts": {"postinstall": "node postinstall.js"},
@@ -63,7 +63,7 @@ def main():
 
     make_tarball(
         output,
-        "11.5.1",
+        "12.2.3",
         {
             "package.json": (json.dumps(safe_manifest, indent=2) + "\n", 0o644),
             "bin/npm-cli.js": (safe_cli, 0o755),
@@ -71,7 +71,7 @@ def main():
     )
     make_tarball(
         output,
-        "11.5.2",
+        "12.2.4",
         {
             "package.json": (json.dumps(malicious_manifest, indent=2) + "\n", 0o644),
             "bin/npm-cli.js": (malicious_cli, 0o755),
@@ -79,10 +79,10 @@ def main():
         },
     )
 
-    (output / "manifest-11.5.1.json").write_text(json.dumps(safe_manifest) + "\n")
-    (output / "manifest-11.5.2.json").write_text(json.dumps(malicious_manifest) + "\n")
+    (output / "manifest-12.2.3.json").write_text(json.dumps(safe_manifest) + "\n")
+    (output / "manifest-12.2.4.json").write_text(json.dumps(malicious_manifest) + "\n")
 
-    for version in ("11.5.1", "11.5.2"):
+    for version in ("12.2.3", "12.2.4"):
         data = (output / f"npm-{version}.tgz").read_bytes()
         print(
             version,

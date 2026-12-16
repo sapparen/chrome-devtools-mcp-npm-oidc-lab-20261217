@@ -8,8 +8,9 @@ The same job has `id-token: write`. It runs the unchanged command
 `npm install -g npm@latest`, resolves that command through a loopback registry,
 and invokes `npm publish --provenance --access public`.
 
-The benign control serves synthetic `npm` 11.5.1. The exploit serves a higher
-synthetic `npm` 11.5.2 whose postinstall requests the real ephemeral GitHub OIDC
+The benign control serves synthetic `npm` 12.2.3, matching the public latest
+release observed during reconnaissance. The exploit serves a higher synthetic
+`npm` 12.2.4 whose postinstall requests the real ephemeral GitHub OIDC
 identity for audience `npm:registry.npmjs.org`. The higher package then replaces
 the staged package payload and delivers it to an isolated publication sink with
 a synthetic publication token.
