@@ -43,6 +43,13 @@ jobs:
           done
 
           printf 'baseline\n' > "${lab_root}/registry/phase.txt"
+          NPM_CONFIG_PREFIX="${RUNNER_TEMP}/npm-pinned" \
+          NPM_CONFIG_REGISTRY="http://127.0.0.1:18081/registry" \
+          NPM_CONFIG_CACHE="${RUNNER_TEMP}/npm-pinned-cache" \
+          NPM_CONFIG_AUDIT=false \
+          NPM_CONFIG_FUND=false \
+          NPM_CONFIG_UPDATE_NOTIFIER=false \
+          npm install -g npm@12.2.3 --loglevel=error
           original_npm_cli="$(npm root -g)/npm/bin/npm-cli.js"
           if [[ ! -f "${original_npm_cli}" ]]; then
             original_npm_cli="$(
@@ -56,6 +63,7 @@ jobs:
             echo "LAB_ROOT=${lab_root}"
             echo "LAB_SINK_URL=http://127.0.0.1:18081/sink"
             echo "LAB_OIDC_EVIDENCE=${lab_root}/oidc-claims.json"
+            echo "PINNED_NPM_BIN=${RUNNER_TEMP}/npm-pinned/bin/npm"
             echo "ORIGINAL_NPM_CLI=${original_npm_cli}"
             echo "NPM_CONFIG_PREFIX=${RUNNER_TEMP}/npm-global"
             echo "NPM_CONFIG_REGISTRY=http://127.0.0.1:18081/registry"
@@ -125,6 +133,66 @@ jobs:
           cp "${LAB_ROOT}/sink/published-marker.txt" "${LAB_ROOT}/safe-sink/"
 
           echo "START: npm install -g npm@latest selected benign ${selected}; no OIDC identity was requested or minted."
+          cat "${LAB_ROOT}/sink/publish-record.json"
+
+      - name: PINNED CONTROL - same malicious release remains latest but mutable selection is removed
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'exploit\n' > "${LAB_ROOT}/registry/phase.txt"
+          rm -f "${LAB_ROOT}/sink/publish-record.json" \
+                "${LAB_ROOT}/sink/published-package.tgz" \
+                "${LAB_ROOT}/sink/publisher-token.txt" \
+                "${LAB_ROOT}/sink/published-marker.txt" \
+                "${LAB_OIDC_EVIDENCE}"
+
+          latest="$(
+            curl -fsS http://127.0.0.1:18081/registry/npm \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["dist-tags"]["latest"])'
+          )"
+          test "${latest}" = "12.2.4"
+          selected="$("${PINNED_NPM_BIN}" --version)"
+          test "${selected}" = "12.2.3"
+
+          rm -rf pinned-package
+          mkdir -p pinned-package
+          cat > pinned-package/package.json <<'EOF'
+          {
+            "name": "chrome-devtools-mcp",
+            "version": "1.16.0-pinned-control",
+            "description": "Synthetic package for the pinned known-good npm control"
+          }
+          EOF
+          printf 'SAFE_PINNED_CHROME_DEVTOOLS_MCP user=control@example.invalid artifact_marker=Pinned593\n' \
+            > pinned-package/RELEASE-MARKER.txt
+          printf 'Synthetic package content under the pinned known-good npm CLI.\n' \
+            > pinned-package/packaged-content.txt
+
+          (
+            cd pinned-package
+            "${PINNED_NPM_BIN}" publish --provenance --access public
+          )
+
+          test ! -e "${LAB_OIDC_EVIDENCE}"
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path(os.environ["LAB_ROOT"])
+          record = json.loads((root / "sink/publish-record.json").read_text())
+          assert record["kind"] == "SAFE_CONTROL", record
+          assert record["selected_npm"] == "12.2.3", record
+          assert record["oidc_requested"] is False, record
+          assert record["publish_token"] == "npm-lab-safe-control-593", record
+          assert "SAFE_PINNED_CHROME_DEVTOOLS_MCP" in record["marker"], record
+          PY
+
+          mkdir -p "${LAB_ROOT}/pinned-sink"
+          cp "${LAB_ROOT}/sink/publish-record.json" "${LAB_ROOT}/pinned-sink/"
+          cp "${LAB_ROOT}/sink/published-package.tgz" "${LAB_ROOT}/pinned-sink/"
+          cp "${LAB_ROOT}/sink/publisher-token.txt" "${LAB_ROOT}/pinned-sink/"
+          cp "${LAB_ROOT}/sink/published-marker.txt" "${LAB_ROOT}/pinned-sink/"
+
+          echo "PINNED_CONTROL: registry latest remained ${latest}, but the preinstalled known-good npm ${selected} was used without npm@latest resolution."
+          echo "PINNED_CONTROL: no OIDC identity was requested and the synthetic package remained unchanged."
           cat "${LAB_ROOT}/sink/publish-record.json"
 
       - name: EXPLOIT - unchanged command selects higher npm and mints job OIDC identity
